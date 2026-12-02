@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/id"
-	"github.com/kanywst/spiffe-compliance-checker/internal/jose"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/id"
+	"github.com/dyokto/spiffe-compliance-checker/internal/jose"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // allowedAlgs is the §2.3 table, reused by §3.2 for cnf.jwk.alg. It matches

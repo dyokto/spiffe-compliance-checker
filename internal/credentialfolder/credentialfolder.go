@@ -24,10 +24,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/id"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
-	"github.com/kanywst/spiffe-compliance-checker/internal/x509svid"
+	"github.com/dyokto/spiffe-compliance-checker/internal/id"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/x509svid"
 )
 
 // File names fixed by SPIFFE_Filesystem_Delivery.md §2.

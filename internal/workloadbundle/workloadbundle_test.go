@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/workloadbundle"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/workloadbundle"
 )
 
 func TestCheck(t *testing.T) {

@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/bundle"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/bundle"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // Profile selects which Workload API bundle is being checked.

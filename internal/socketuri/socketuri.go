@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // Clauses is one spec's version of the socket URI rules.

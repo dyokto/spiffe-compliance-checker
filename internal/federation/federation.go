@@ -16,10 +16,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/bundle"
-	"github.com/kanywst/spiffe-compliance-checker/internal/id"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/bundle"
+	"github.com/dyokto/spiffe-compliance-checker/internal/id"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // Endpoint profile types defined by SPIFFE_Federation.md §5.2.

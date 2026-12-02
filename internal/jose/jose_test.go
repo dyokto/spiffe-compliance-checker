@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/jose"
+	"github.com/dyokto/spiffe-compliance-checker/internal/jose"
 )
 
 func TestDecode(t *testing.T) {

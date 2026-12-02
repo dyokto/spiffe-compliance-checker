@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/jwtsvid"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/jwtsvid"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
 )
 
 func mkToken(t *testing.T, header, payload map[string]any) string {
