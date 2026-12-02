@@ -1,4 +1,4 @@
-<img src="./assets/logo-owl.png" align="right" width="160" alt="spiffe-compliance-checker logo" />
+<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/spiffe-compliance-checker.png" width="96" alt="spiffe-compliance-checker">
 
 # spiffe-compliance-checker
 
