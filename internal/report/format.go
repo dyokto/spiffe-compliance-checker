@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // Format selects how a Report is rendered.
@@ -176,7 +176,7 @@ type sarifText struct {
 
 const (
 	sarifSchema  = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
-	sarifToolURI = "https://github.com/kanywst/spiffe-compliance-checker"
+	sarifToolURI = "https://github.com/dyokto/spiffe-compliance-checker"
 	specBaseURI  = "https://github.com/spiffe/spiffe/blob/main/standards/"
 )
 

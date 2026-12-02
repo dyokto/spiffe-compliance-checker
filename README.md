@@ -4,7 +4,7 @@
 
 **English** | [日本語](README.ja.md)
 
-[![ci](https://github.com/kanywst/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/kanywst/spiffe-compliance-checker/actions/workflows/ci.yml)
+[![ci](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml)
 
 ![demo](./assets/demo.gif)
 
@@ -21,10 +21,10 @@ Pick whichever fits your setup. Each one installs the same `scc` binary on PATH.
 brew install kanywst/tap/spiffe-compliance-checker
 
 # go install (any platform with Go 1.26+)
-go install github.com/kanywst/spiffe-compliance-checker/cmd/scc@latest
+go install github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest
 
 # Prebuilt archive
-# https://github.com/kanywst/spiffe-compliance-checker/releases
+# https://github.com/dyokto/spiffe-compliance-checker/releases
 ```
 
 The CLI depends on [`charm.land/lipgloss/v2`](https://github.com/charmbracelet/lipgloss) for colored terminal output and `golang.org/x/term` for TTY detection. No other runtime dependencies.
@@ -33,16 +33,28 @@ The CLI depends on [`charm.land/lipgloss/v2`](https://github.com/charmbracelet/l
 
 Every release ships an SPDX 2.3 SBOM per archive (`<archive>.tar.gz.sbom.json`) and a keyless [cosign](https://github.com/sigstore/cosign) signature over `checksums.txt`, as a Sigstore bundle (`checksums.txt.sigstore.json`). Keyless means there is no public key to fetch: the signing identity is the release workflow itself, recorded in the Sigstore transparency log.
 
+The repository moved from `kanywst/spiffe-compliance-checker` to `dyokto/spiffe-compliance-checker` after v0.8.0, so the signing identity depends on the release:
+
+| Releases | Repository for `-R` | Certificate identity |
+| --- | --- | --- |
+| after v0.8.0 | `dyokto/spiffe-compliance-checker` | `https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
+| up to v0.8.0 | `kanywst/spiffe-compliance-checker` | `https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
+
 ```bash
+TAG=v<version>
+gh release download "$TAG" -R dyokto/spiffe-compliance-checker -p 'checksums.txt*'
+
 # 1. Verify that checksums.txt was signed by this repo's release workflow
 cosign verify-blob checksums.txt \
   --bundle checksums.txt.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/kanywst/spiffe-compliance-checker/\.github/workflows/release\.yml@refs/tags/v'
+  --certificate-identity "https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"
 
 # 2. Then check the archive against the now-trusted checksum list
 sha256sum --check --ignore-missing checksums.txt   # macOS: shasum -a 256 -c
 ```
+
+For v0.8.0 and earlier, download with `-R kanywst/spiffe-compliance-checker` and verify with `--certificate-identity "https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"`.
 
 ## Usage
 

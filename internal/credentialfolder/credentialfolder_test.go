@@ -20,8 +20,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/credentialfolder"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/credentialfolder"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
 )
 
 const (

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kanywst/spiffe-compliance-checker/internal/bundlemap"
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/bundlemap"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
 )
 
 func TestCheck(t *testing.T) {

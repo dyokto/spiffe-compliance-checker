@@ -10,9 +10,9 @@
 package brokerendpoint
 
 import (
-	"github.com/kanywst/spiffe-compliance-checker/internal/report"
-	"github.com/kanywst/spiffe-compliance-checker/internal/socketuri"
-	"github.com/kanywst/spiffe-compliance-checker/internal/spec"
+	"github.com/dyokto/spiffe-compliance-checker/internal/report"
+	"github.com/dyokto/spiffe-compliance-checker/internal/socketuri"
+	"github.com/dyokto/spiffe-compliance-checker/internal/spec"
 )
 
 // EnvVar is the well-known environment variable §4 says conforming clients

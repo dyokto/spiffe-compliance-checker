@@ -1,4 +1,4 @@
-module github.com/kanywst/spiffe-compliance-checker
+module github.com/dyokto/spiffe-compliance-checker
 
 go 1.26.7
 

@@ -4,7 +4,7 @@
 
 [English](README.md) | **日本語**
 
-[![ci](https://github.com/kanywst/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/kanywst/spiffe-compliance-checker/actions/workflows/ci.yml)
+[![ci](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml)
 
 ![demo](./assets/demo.gif)
 
@@ -21,10 +21,10 @@ SPIFFE は CNCF の仕様セットで、`spiffe://...` 形式の workload identi
 brew install kanywst/tap/spiffe-compliance-checker
 
 # go install (Go 1.26+ ある環境ならどこでも)
-go install github.com/kanywst/spiffe-compliance-checker/cmd/scc@latest
+go install github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest
 
 # Prebuilt アーカイブを直接ダウンロード
-# https://github.com/kanywst/spiffe-compliance-checker/releases
+# https://github.com/dyokto/spiffe-compliance-checker/releases
 ```
 
 CLI は色付き出力に [`charm.land/lipgloss/v2`](https://github.com/charmbracelet/lipgloss)、TTY 検出に `golang.org/x/term` を使う。他のランタイム依存なし。
@@ -33,16 +33,28 @@ CLI は色付き出力に [`charm.land/lipgloss/v2`](https://github.com/charmbra
 
 各リリースには archive ごとの SPDX 2.3 SBOM (`<archive>.tar.gz.sbom.json`) と、`checksums.txt` に対する keyless [cosign](https://github.com/sigstore/cosign) 署名が Sigstore bundle (`checksums.txt.sigstore.json`) として付く。keyless なので取得すべき公開鍵は存在しない。署名者の identity は release workflow そのもので、Sigstore の透明性ログに記録されている。
 
+リポジトリは v0.8.0 の後に `kanywst/spiffe-compliance-checker` から `dyokto/spiffe-compliance-checker` へ移った。署名者の identity はリリースによって違う。
+
+| リリース | `-R` に渡すリポジトリ | 証明書の identity |
+| --- | --- | --- |
+| v0.8.0 より後 | `dyokto/spiffe-compliance-checker` | `https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
+| v0.8.0 まで | `kanywst/spiffe-compliance-checker` | `https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
+
 ```bash
+TAG=v<version>
+gh release download "$TAG" -R dyokto/spiffe-compliance-checker -p 'checksums.txt*'
+
 # 1. checksums.txt がこのリポジトリの release workflow で署名されたことを検証する
 cosign verify-blob checksums.txt \
   --bundle checksums.txt.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/kanywst/spiffe-compliance-checker/\.github/workflows/release\.yml@refs/tags/v'
+  --certificate-identity "https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"
 
 # 2. 信頼できるようになった checksum リストと archive を突き合わせる
 sha256sum --check --ignore-missing checksums.txt   # macOS は shasum -a 256 -c
 ```
+
+v0.8.0 以前は `-R kanywst/spiffe-compliance-checker` でダウンロードし、`--certificate-identity "https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"` で検証する。
 
 ## 使い方
 
