@@ -35,7 +35,7 @@ jobs:
 
       # syft generates the per-archive SBOMs, cosign signs checksums.txt. Both
       # are invoked by goreleaser, so they only need to be on PATH.
-      - uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
 
       # No moving major tag is published for this action, so pin the exact
       # release and let Dependabot bump it.
