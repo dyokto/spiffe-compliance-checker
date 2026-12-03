@@ -14,6 +14,8 @@ SPIFFE is the CNCF spec set that defines `spiffe://...` workload identities and 
 
 ## Install
 
+The [quick start](docs/quickstart.md) goes from install to one failing and one passing SPIFFE ID and JWT-SVID. Docs site: <https://dyokto.github.io/spiffe-compliance-checker/>.
+
 Pick whichever fits your setup. Each one installs the same `scc` binary on PATH.
 
 ```bash
