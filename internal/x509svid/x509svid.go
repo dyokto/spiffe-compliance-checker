@@ -147,7 +147,7 @@ func checkKeyUsage(r *report.Report, cert *x509.Certificate, isLeaf bool) {
 		bad := cert.KeyUsage&(x509.KeyUsageCertSign|x509.KeyUsageCRLSign) != 0
 		if bad {
 			r.Fail(spec.X509LeafNoKeyCertSign,
-				fmt.Sprintf("KeyUsage=0x%x has CertSign or CRLSign", cert.KeyUsage))
+				fmt.Sprintf("KeyUsage=0x%x has CertSign or CRLSign", uint(cert.KeyUsage)))
 		} else {
 			r.Pass(spec.X509LeafNoKeyCertSign, "")
 		}
@@ -159,7 +159,7 @@ func checkKeyUsage(r *report.Report, cert *x509.Certificate, isLeaf bool) {
 		r.Pass(spec.X509SigningKeyCertSign, "")
 	} else {
 		r.Fail(spec.X509SigningKeyCertSign,
-			fmt.Sprintf("KeyUsage=0x%x missing CertSign", cert.KeyUsage))
+			fmt.Sprintf("KeyUsage=0x%x missing CertSign", uint(cert.KeyUsage)))
 	}
 
 	// Per X509-SVID.md Appendix A: signing certs MUST be limited to
@@ -170,7 +170,7 @@ func checkKeyUsage(r *report.Report, cert *x509.Certificate, isLeaf bool) {
 	const allowedSigningKU = x509.KeyUsageCertSign | x509.KeyUsageCRLSign
 	if cert.KeyUsage&^allowedSigningKU != 0 {
 		r.Fail(spec.X509SigningNoOtherKeyUsage,
-			fmt.Sprintf("KeyUsage=0x%x sets bits outside {keyCertSign, cRLSign}", cert.KeyUsage))
+			fmt.Sprintf("KeyUsage=0x%x sets bits outside {keyCertSign, cRLSign}", uint(cert.KeyUsage)))
 	} else {
 		r.Pass(spec.X509SigningNoOtherKeyUsage, "")
 	}
