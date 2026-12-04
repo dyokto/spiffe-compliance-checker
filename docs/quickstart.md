@@ -16,10 +16,10 @@ brew install kanywst/tap/spiffe-compliance-checker
 
 ### Go
 
-Needs Go 1.26 or later. Releases up to v0.8.0 were published under the module path from before the repository moved to `dyokto`, so install them from that path. Installs to `$(go env GOPATH)/bin`.
+Needs Go 1.26 or later. The latest release, v0.8.0, still declares the module path from before the repository moved, so `go install` needs that path and the version. Releases after v0.8.0 install from `github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest`, as the README shows. Installs to `$(go env GOPATH)/bin`.
 
 ```sh
-go install github.com/kanywst/spiffe-compliance-checker/cmd/scc@latest
+go install github.com/kanywst/spiffe-compliance-checker/cmd/scc@v0.8.0
 ```
 
 ### Linux and macOS binary

@@ -10,7 +10,7 @@ The [WIT-SVID](https://github.com/spiffe/spiffe/blob/main/standards/WIT-SVID.md)
 
 `scc` checks the token's shape only. The proof of possession that a WIT-SVID must always be presented with is a runtime concern and stays out of scope, as does signature verification.
 
-`WIT-SVID.md` is marked **Stability: Incubating** in `spiffe/spiffe`, meaning breaking changes are avoided but may still be made in response to implementation experience. `SPIFFE_Filesystem_Delivery.md`, `SPIFFE_Broker_Endpoint.md` and the WIT-SVID Profile (§7) of `SPIFFE_Workload_API.md` are Incubating too; the other specs above are marked Stable. Expect those clauses to move more than the rest.
+`WIT-SVID.md` is marked **Stability: Incubating** in `spiffe/spiffe`, meaning breaking changes are avoided but may still be made in response to implementation experience. `SPIFFE_Filesystem_Delivery.md`, `SPIFFE_Broker_Endpoint.md` and the WIT-SVID Profile (§7) of `SPIFFE_Workload_API.md` are Incubating too; the other specs in the [README coverage table](../README.md#coverage) are marked Stable. Expect those clauses to move more than the rest.
 
 A trust bundle publishes WIT signing keys as JWK entries with `use` set to `wit-svid` (`WIT-SVID.md` §6.1), so `scc bundle` accepts that value alongside `x509-svid` and `jwt-svid`, requires a `kid` on each such entry, and checks that no two keyed entries share a `kid`.
 
