@@ -6,11 +6,14 @@
 
 [![ci](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml)
 
-![demo](./assets/demo.gif)
-
 [SPIFFE](https://spiffe.io) の artifact を静的に検証する CLI。SPIFFE ID 文字列、X.509-SVID 証明書、JWT-SVID / WIT-SVID トークン、Trust Bundle、Bundle Map、Bundle Endpoint 設定、Workload Endpoint / Broker Endpoint のソケットアドレス、filesystem delivery 用の credential folder のいずれかを `scc` に渡すと、[SPIFFE 仕様](https://github.com/spiffe/spiffe/tree/main/standards) の MUST / MUST NOT 句のうち何が満たされていて何が違反しているかを 1 行ずつ報告する。各行には仕様書名とセクション番号が付くので、落ちた assertion からそのまま仕様本文に飛んで根拠を確認できる。
 
 SPIFFE は CNCF の仕様セットで、`spiffe://...` 形式の workload identity とそれを運ぶ SVID を定義している。SPIRE、Istio の mTLS、Cilium の mutual auth、社内製の実装などが SPIFFE 準拠を名乗っている。仕様は [spiffe/spiffe](https://github.com/spiffe/spiffe) の 12 本の markdown に分散しているが、公式の conformance suite は存在しない。`scc` はその空白のうち「外から artifact だけ見て検証できる範囲」をカバーする。Workload attestation、鍵ローテーション、Workload API endpoint の振る舞い、特定 bundle に対する署名検証などの動的な側面はスコープ外。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/demo-dark.gif">
+  <img alt="scc id に spiffe://Example.com/payments/ を渡すと、大文字の trust domain と末尾の / で SPIFFE-ID.md の 4 句が FAIL し、各行が節番号を示す。URI SAN が 2 つ、Key Usage が非 critical、EKU が serverAuth だけの leaf 証明書は scc x509-svid で X509-SVID.md の 3 句が FAIL し、正しく発行した SVID は 21 項目すべて PASS する" src="demo/demo-light.gif" width="800">
+</picture>
 
 ## インストール
 

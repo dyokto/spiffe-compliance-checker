@@ -6,11 +6,14 @@
 
 [![ci](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml)
 
-![demo](./assets/demo.gif)
-
 A static compliance checker for [SPIFFE](https://spiffe.io) artifacts. Pass `scc` a SPIFFE ID, an X.509-SVID certificate, a JWT-SVID or WIT-SVID token, a trust bundle, a bundle map, a bundle endpoint configuration, a Workload Endpoint or Broker Endpoint socket address, or a credential folder written for filesystem delivery, and it tells you which MUST / MUST NOT clauses from the [SPIFFE spec](https://github.com/spiffe/spiffe/tree/main/standards) the artifact satisfies or violates. Every output line cites the source document and section so a failed check reads as a spec walkthrough.
 
 SPIFFE is the CNCF spec set that defines `spiffe://...` workload identities and the SVIDs that carry them. It backs SPIRE, Istio's mTLS layer, Cilium's mutual auth, and many in-house implementations. The spec lives across twelve markdown files in [spiffe/spiffe](https://github.com/spiffe/spiffe) and ships without an official conformance suite. `scc` covers the slice of compliance that is checkable from outside: the shape of the artifacts themselves. Runtime concerns (workload attestation, key rotation, Workload API endpoint behaviour, signature verification against a specific bundle) are out of scope.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/demo-dark.gif">
+  <img alt="scc id on spiffe://Example.com/payments/ fails four SPIFFE-ID.md clauses (uppercase trust domain, trailing slash), each citing its section; scc x509-svid on a leaf with two URI SANs, a non-critical Key Usage and serverAuth only fails three X509-SVID.md clauses; the correctly issued SVID passes all 21 checks" src="demo/demo-light.gif" width="800">
+</picture>
 
 ## Install
 
