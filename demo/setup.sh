@@ -1,9 +1,12 @@
+# shellcheck shell=bash
 # Sourced, hidden, at the start of demo/demo.tape: builds scc into a
 # throwaway directory, puts it first on PATH, and generates two self-signed
 # X.509-SVIDs for spiffe://example.org/payments with openssl. scc prints no
 # key, serial or date, so fresh keys give the same frames on every render.
+# Build output goes to build.log: on a cold module cache "go: downloading"
+# lines would scroll the SETUP_OK marker out of what the tape waits on.
 demo_dir=$(mktemp -d "${TMPDIR:-/tmp}/scc-demo.XXXXXX")
-go build -o "$demo_dir/scc" ./cmd/scc || return 1
+go build -o "$demo_dir/scc" ./cmd/scc >>"$demo_dir/build.log" 2>&1 || { tail -20 "$demo_dir/build.log"; return 1; }
 export PATH="$demo_dir:$PATH"
 demo_svid() {
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
