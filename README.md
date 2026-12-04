@@ -85,19 +85,24 @@ $ scc id 'spiffe://Example.com/payments/web-fe'
 
 scc id  spiffe://Example.com/payments/web-fe
 
-  ✓ PASS  SPIFFE-ID.md §2    SPIFFE ID MUST NOT include query or fragment
-  ✓ PASS  SPIFFE-ID.md §2    scheme MUST be "spiffe"
-  ✓ PASS  SPIFFE-ID.md §2.1  trust domain MUST NOT be empty
-  ✗ FAIL  SPIFFE-ID.md §2.1  trust domain MUST be lowercase
+  PASS       SPIFFE-ID.md §2    SPIFFE ID MUST NOT include query or fragment
+  PASS       SPIFFE-ID.md §2    scheme MUST be "spiffe"
+  PASS       SPIFFE-ID.md §2.1  authority MUST NOT contain userinfo
+  PASS       SPIFFE-ID.md §2.1  authority MUST NOT contain port
+  PASS       SPIFFE-ID.md §2.1  trust domain MUST NOT be empty
+  FAIL       SPIFFE-ID.md §2.1  trust domain MUST be lowercase
          → trust_domain="Example.com"
-  ✗ FAIL  SPIFFE-ID.md §2.1  trust domain MUST contain only [a-z0-9.-_], no percent-encoding
+  FAIL       SPIFFE-ID.md §2.1  trust domain MUST contain only [a-z0-9.-_], no percent-encoding
          → trust_domain="Example.com"
-  ✓ PASS  SPIFFE-ID.md §2.3  trust domain MUST be at most 255 bytes
-  ✓ PASS  SPIFFE-ID.md §2.2  path segments MUST contain only [a-zA-Z0-9.-_]
-  ✓ PASS  SPIFFE-ID.md §2.3  SPIFFE ID MUST be supported up to 2048 bytes
+  PASS       SPIFFE-ID.md §2.3  trust domain MUST be at most 255 bytes
+  PASS       SPIFFE-ID.md §2.2  path MUST NOT include percent-encoded characters
+  PASS       SPIFFE-ID.md §2.2  path MUST NOT include a trailing "/"
+  PASS       SPIFFE-ID.md §2.2  path MUST NOT include empty segments or "." / ".."
+  PASS       SPIFFE-ID.md §2.2  path segments MUST contain only [a-zA-Z0-9.-_]
+  PASS       SPIFFE-ID.md §2.3  SPIFFE ID SHOULD NOT exceed 2048 bytes
 
-  ────────────────────────────────────
-  11 passed  ·  2 failed  ·  0 warnings
+──────────────────────────────────────────
+11 passed · 2 failed · 0 warnings
 
 $ echo $?
 1
