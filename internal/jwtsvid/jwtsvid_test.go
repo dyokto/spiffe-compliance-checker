@@ -185,3 +185,12 @@ func TestCheck(t *testing.T) {
 		})
 	}
 }
+
+func FuzzCheck(f *testing.F) {
+	f.Add("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcGlmZmU6Ly9leGFtcGxlLmNvbS93ZWIiLCJhdWQiOlsicmVwb3J0cyJdLCJleHAiOjQxMDAwMDAwMDB9.sig")
+	f.Add("not-a-jwt")
+	f.Fuzz(func(t *testing.T, token string) {
+		var r report.Report
+		jwtsvid.Check(&r, token)
+	})
+}
