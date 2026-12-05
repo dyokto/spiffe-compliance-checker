@@ -48,6 +48,20 @@ func TestCheck(t *testing.T) {
 			wantContainAny: []string{"alg MUST be one of"},
 		},
 		{
+			name:           "alg absent",
+			header:         map[string]any{},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x"}, "exp": future},
+			wantFailed:     true,
+			wantContainAny: []string{"alg header absent"},
+		},
+		{
+			name:           "alg is not a string",
+			header:         map[string]any{"alg": 42},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x"}, "exp": future},
+			wantFailed:     true,
+			wantContainAny: []string{"alg is"},
+		},
+		{
 			name:           "alg HS256",
 			header:         map[string]any{"alg": "HS256"},
 			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x"}, "exp": future},
@@ -62,6 +76,13 @@ func TestCheck(t *testing.T) {
 			wantContainAny: []string{"sub claim MUST be set"},
 		},
 		{
+			name:           "empty sub",
+			header:         map[string]any{"alg": "ES256"},
+			payload:        map[string]any{"sub": "", "aud": []string{"x"}, "exp": future},
+			wantFailed:     true,
+			wantContainAny: []string{"sub claim is empty"},
+		},
+		{
 			name:           "missing aud",
 			header:         map[string]any{"alg": "ES256"},
 			payload:        map[string]any{"sub": "spiffe://example.com/a", "exp": future},
@@ -69,11 +90,42 @@ func TestCheck(t *testing.T) {
 			wantContainAny: []string{"aud claim MUST be present"},
 		},
 		{
+			name:           "empty aud array",
+			header:         map[string]any{"alg": "ES256"},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{}, "exp": future},
+			wantFailed:     true,
+			wantContainAny: []string{"aud claim empty"},
+		},
+		{
+			name:           "empty aud string",
+			header:         map[string]any{"alg": "ES256"},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": "", "exp": future},
+			wantFailed:     true,
+			wantContainAny: []string{"aud claim empty"},
+		},
+		{
+			name:           "multiple audiences warn only",
+			header:         map[string]any{"alg": "ES256"},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x", "y"}, "exp": future},
+		},
+		{
+			name:    "plain string audience passes",
+			header:  map[string]any{"alg": "ES256"},
+			payload: map[string]any{"sub": "spiffe://example.com/a", "aud": "x", "exp": future},
+		},
+		{
 			name:           "missing exp",
 			header:         map[string]any{"alg": "ES256"},
 			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x"}},
 			wantFailed:     true,
 			wantContainAny: []string{"exp claim MUST be set"},
+		},
+		{
+			name:           "exp is not a number",
+			header:         map[string]any{"alg": "ES256"},
+			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x"}, "exp": "soon"},
+			wantFailed:     true,
+			wantContainAny: []string{"exp invalid"},
 		},
 		{
 			name:           "expired token",
