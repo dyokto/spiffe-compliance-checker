@@ -375,3 +375,21 @@ func TestSigningWithPathFails(t *testing.T) {
 		t.Errorf("expected 'MUST NOT have a path' in report:\n%s", buf.String())
 	}
 }
+
+// x509.KeyUsage has a String method, so formatting it with %x prints the hex
+// of that string ("KeyUsage(33)") instead of the bits. The report must show
+// the bit value.
+func TestKeyUsageDetailShowsBits(t *testing.T) {
+	cert := mkCert(t, certOpts{
+		uris:     []*url.URL{mustURI(t, "spiffe://example.com/payments")},
+		keyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
+	})
+	r := &report.Report{}
+	x509svid.Check(r, cert)
+	var buf strings.Builder
+	r.Write(&buf)
+	want := "KeyUsage=0x21 has CertSign or CRLSign"
+	if !strings.Contains(buf.String(), want) {
+		t.Errorf("want %q in report:\n%s", want, buf.String())
+	}
+}
