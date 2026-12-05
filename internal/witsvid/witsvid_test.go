@@ -306,6 +306,18 @@ func TestCheck(t *testing.T) {
 	}
 }
 
+func FuzzCheck(f *testing.F) {
+	f.Add(specAppendixA)
+	f.Add("")
+	f.Add("not-a-token")
+	f.Add("!!!.eyJhIjoxfQ.sig")
+	f.Add(`{"protected":"...","payload":"...","signature":"..."}`)
+
+	f.Fuzz(func(t *testing.T, input string) {
+		witsvid.Check(&report.Report{}, input)
+	})
+}
+
 // TestSpecAppendixA pins the checker against the verbatim example token from
 // WIT-SVID.md Appendix A. Every structural clause must pass; only exp, which
 // the spec froze in December 2025, is expected to fail.
