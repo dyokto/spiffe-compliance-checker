@@ -21,3 +21,4 @@ go.work.sum
 # Local-only
 .claude/
 CLAUDE.md
+demo/.render-*.tape
