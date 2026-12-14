@@ -15,6 +15,9 @@ SPIFFE is the CNCF spec set that defines `spiffe://...` workload identities and 
   <img alt="scc id on spiffe://Example.com/payments/ fails four SPIFFE-ID.md clauses (uppercase trust domain, trailing slash), each citing its section; scc x509-svid on a leaf with two URI SANs, a non-critical Key Usage and serverAuth only fails three X509-SVID.md clauses; the correctly issued SVID passes all 21 checks" src="demo/demo-light.gif" width="800">
 </picture>
 
+> [!IMPORTANT]
+> spiffe-compliance-checker is before 1.0: flags and the JSON and SARIF output may change between minor releases.
+
 ## Install
 
 The [quick start](docs/quickstart.md) goes from install to one failing and one passing SPIFFE ID and JWT-SVID. Docs site: <https://dyokto.github.io/spiffe-compliance-checker/>.

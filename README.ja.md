@@ -15,6 +15,9 @@ SPIFFE は CNCF の仕様セットで、`spiffe://...` 形式の workload identi
   <img alt="scc id に spiffe://Example.com/payments/ を渡すと、大文字の trust domain と末尾の / で SPIFFE-ID.md の 4 句が FAIL し、各行が節番号を示す。URI SAN が 2 つ、Key Usage が非 critical、EKU が serverAuth だけの leaf 証明書は scc x509-svid で X509-SVID.md の 3 句が FAIL し、正しく発行した SVID は 21 項目すべて PASS する" src="demo/demo-light.gif" width="800">
 </picture>
 
+> [!IMPORTANT]
+> spiffe-compliance-checker は 1.0 前で、フラグと JSON / SARIF の出力はマイナーリリースの間で変わることがある。
+
 ## インストール
 
 どれを使っても同じ `scc` バイナリが PATH に入る。
