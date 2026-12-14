@@ -104,9 +104,9 @@ func TestCheck(t *testing.T) {
 			wantContainAny: []string{"aud claim empty"},
 		},
 		{
-			name:           "multiple audiences warn only",
-			header:         map[string]any{"alg": "ES256"},
-			payload:        map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x", "y"}, "exp": future},
+			name:    "multiple audiences warn only",
+			header:  map[string]any{"alg": "ES256"},
+			payload: map[string]any{"sub": "spiffe://example.com/a", "aud": []string{"x", "y"}, "exp": future},
 		},
 		{
 			name:    "plain string audience passes",
