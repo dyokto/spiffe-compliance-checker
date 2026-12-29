@@ -73,7 +73,7 @@ changelog:
 
 release:
   github:
-    owner: kanywst
+    owner: dyokto
     name: spiffe-compliance-checker
   draft: false
   prerelease: auto
@@ -100,7 +100,7 @@ brews:
       name: homebrew-tap
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: https://github.com/kanywst/spiffe-compliance-checker
+    homepage: https://github.com/dyokto/spiffe-compliance-checker
     # Homebrew caps a formula desc at 80 characters and rejects a trailing full
     # stop; `brew style` fails the generated formula on both. The artifact list
     # that used to live here is in the readme, which is where someone deciding

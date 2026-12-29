@@ -1,8 +1,9 @@
+// Deprecated: moved to github.com/dyokto/spiffe-compliance-checker
 module github.com/kanywst/spiffe-compliance-checker
 
 go 1.26.7
 
-toolchain go1.26.9
+toolchain go1.26.12
 
 require (
 	charm.land/lipgloss/v2 v2.1.0
