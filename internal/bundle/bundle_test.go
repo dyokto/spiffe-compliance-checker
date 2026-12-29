@@ -37,7 +37,7 @@ func chunkBase64(s string, n int) string {
 // makeCertB64 returns a base64-encoded DER X.509 certificate suitable for
 // embedding in a JWKS x5c entry. Tests use it so the bundle checker's
 // "x5c MUST contain a parseable cert" assertion has something real to chew on.
-func makeCertB64(t *testing.T) string {
+func makeCertB64(t testing.TB) string {
 	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -62,7 +62,7 @@ func makeCertB64(t *testing.T) string {
 // makeNonSelfSignedCertB64 returns a base64 DER CA certificate signed by a
 // *different* CA, so its issuer != subject. Used to exercise the §6.1
 // self-signed SHOULD check.
-func makeNonSelfSignedCertB64(t *testing.T) string {
+func makeNonSelfSignedCertB64(t testing.TB) string {
 	t.Helper()
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
