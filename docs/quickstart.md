@@ -16,10 +16,10 @@ brew install kanywst/tap/spiffe-compliance-checker
 
 ### Go
 
-Needs Go 1.26 or later. The latest release, v0.8.0, still declares the module path from before the repository moved, so `go install` needs that path and the version. Releases after v0.8.0 install from `github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest`, as the README shows. Installs to `$(go env GOPATH)/bin`.
+Needs Go 1.26 or later. Installs to `$(go env GOPATH)/bin`.
 
 ```sh
-go install github.com/kanywst/spiffe-compliance-checker/cmd/scc@v0.8.0
+go install github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest
 ```
 
 ### Linux and macOS binary
@@ -38,7 +38,7 @@ Check it is on your `PATH`. A Homebrew or release binary prints its version; a `
 
 ```console
 $ scc --version
-scc 0.8.0 (commit [..], built [..])
+scc 0.9.0 (commit [..], built [..])
 ```
 
 ## A SPIFFE ID that breaks the spec
@@ -128,7 +128,7 @@ Each release has a `checksums.txt` signed keylessly with cosign (the signature i
 
 <!-- test: skip -->
 ```console
-$ gh release download v0.8.0 -R dyokto/spiffe-compliance-checker \
+$ gh release download v0.9.0 -R dyokto/spiffe-compliance-checker \
     -p 'checksums.txt*' -p 'spiffe-compliance-checker_*_linux_amd64.tar.gz'
 $ cosign verify-blob \
     --bundle checksums.txt.sigstore.json \
@@ -137,7 +137,7 @@ $ cosign verify-blob \
     checksums.txt
 Verified OK
 $ sha256sum --ignore-missing -c checksums.txt
-spiffe-compliance-checker_0.8.0_linux_amd64.tar.gz: OK
+spiffe-compliance-checker_0.9.0_linux_amd64.tar.gz: OK
 ```
 
 On macOS, use `shasum -a 256 --ignore-missing -c checksums.txt`. Releases do not carry GitHub build provenance attestations, so `gh attestation verify` has nothing to check.
