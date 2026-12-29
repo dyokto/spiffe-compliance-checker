@@ -11,7 +11,7 @@ export default {
     'Give scc a SPIFFE ID, an X.509-SVID, a JWT-SVID or WIT-SVID, a trust bundle or bundle map, a bundle endpoint configuration, a Workload or Broker Endpoint address, or a credential folder. It prints every MUST and SHOULD clause it checked as PASS, FAIL or WARN with the spec document and section, and exits 1 when a MUST clause fails. It checks the shape of artifacts only: no signature verification, attestation or Workload API calls.',
   facts: ['Go', 'one static binary', 'text, JSON, SARIF', 'Apache-2.0'],
   status: {
-    label: 'Pre-1.0 (v0.8.0).',
+    label: 'Pre-1.0 (v0.9.0).',
     text: 'Checks follow spiffe/spiffe at commit 03e916d. Subcommands and output may change before 1.0.',
   },
   primaryDoc: { slug: 'coverage', label: 'Coverage' },
