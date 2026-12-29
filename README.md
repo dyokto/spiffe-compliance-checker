@@ -6,9 +6,9 @@
 
 [![ci](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/dyokto/spiffe-compliance-checker/actions/workflows/ci.yml)
 
-A static compliance checker for [SPIFFE](https://spiffe.io) artifacts. Pass `scc` a SPIFFE ID, an X.509-SVID certificate, a JWT-SVID or WIT-SVID token, a trust bundle, a bundle map, a bundle endpoint configuration, a Workload Endpoint or Broker Endpoint socket address, or a credential folder written for filesystem delivery, and it tells you which MUST / MUST NOT clauses from the [SPIFFE spec](https://github.com/spiffe/spiffe/tree/main/standards) the artifact satisfies or violates. Every output line cites the source document and section so a failed check reads as a spec walkthrough.
+`scc` is a CLI that checks [SPIFFE](https://spiffe.io) artifacts against the [SPIFFE specifications](https://github.com/spiffe/spiffe/tree/main/standards). It takes a SPIFFE ID, an X.509-SVID, a JWT-SVID or WIT-SVID, a trust bundle or bundle map, a bundle endpoint configuration, a Workload Endpoint or Broker Endpoint socket address, or a credential folder, and prints which MUST and MUST NOT clauses it satisfies or violates. Each line cites the document and section.
 
-SPIFFE is the CNCF spec set that defines `spiffe://...` workload identities and the SVIDs that carry them. It backs SPIRE, Istio's mTLS layer, Cilium's mutual auth, and many in-house implementations. The spec lives across twelve markdown files in [spiffe/spiffe](https://github.com/spiffe/spiffe) and ships without an official conformance suite. `scc` covers the slice of compliance that is checkable from outside: the shape of the artifacts themselves. Runtime concerns (workload attestation, key rotation, Workload API endpoint behaviour, signature verification against a specific bundle) are out of scope.
+`scc` only checks the artifact itself. Workload attestation, key rotation, Workload API behaviour and signature verification against a bundle are out of scope. This is not an official conformance suite; SPIFFE does not have one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="demo/demo-dark.gif">
@@ -20,49 +20,15 @@ SPIFFE is the CNCF spec set that defines `spiffe://...` workload identities and 
 
 ## Install
 
-The [quick start](docs/quickstart.md) goes from install to one failing and one passing SPIFFE ID and JWT-SVID. Docs site: <https://dyokto.github.io/spiffe-compliance-checker/>.
-
-Pick whichever fits your setup. Each one installs the same `scc` binary on PATH.
-
 ```bash
-# Homebrew (macOS + Linux, prebuilt binary)
+# Homebrew (macOS and Linux)
 brew install kanywst/tap/spiffe-compliance-checker
 
-# go install (any platform with Go 1.26+)
+# Go 1.26 or later
 go install github.com/dyokto/spiffe-compliance-checker/cmd/scc@latest
-
-# Prebuilt archive
-# https://github.com/dyokto/spiffe-compliance-checker/releases
 ```
 
-The CLI depends on [`charm.land/lipgloss/v2`](https://github.com/charmbracelet/lipgloss) for colored terminal output and `golang.org/x/term` for TTY detection. No other runtime dependencies.
-
-### Verifying a release
-
-Every release ships an SPDX 2.3 SBOM per archive (`<archive>.tar.gz.sbom.json`) and a keyless [cosign](https://github.com/sigstore/cosign) signature over `checksums.txt`, as a Sigstore bundle (`checksums.txt.sigstore.json`). Keyless means there is no public key to fetch: the signing identity is the release workflow itself, recorded in the Sigstore transparency log.
-
-The repository moved from `kanywst/spiffe-compliance-checker` to `dyokto/spiffe-compliance-checker` after v0.8.0, so the signing identity depends on the release:
-
-| Releases | Repository for `-R` | Certificate identity |
-| --- | --- | --- |
-| after v0.8.0 | `dyokto/spiffe-compliance-checker` | `https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
-| up to v0.8.0 | `kanywst/spiffe-compliance-checker` | `https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
-
-```bash
-TAG=v<version>
-gh release download "$TAG" -R dyokto/spiffe-compliance-checker -p 'checksums.txt*'
-
-# 1. Verify that checksums.txt was signed by this repo's release workflow
-cosign verify-blob checksums.txt \
-  --bundle checksums.txt.sigstore.json \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity "https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"
-
-# 2. Then check the archive against the now-trusted checksum list
-sha256sum --check --ignore-missing checksums.txt   # macOS: shasum -a 256 -c
-```
-
-For v0.8.0 and earlier, download with `-R kanywst/spiffe-compliance-checker` and verify with `--certificate-identity "https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"`.
+Prebuilt archives are on the [releases page](https://github.com/dyokto/spiffe-compliance-checker/releases). The [quick start](docs/quickstart.md) goes from install to one failing and one passing SPIFFE ID and JWT-SVID. Docs site: <https://dyokto.github.io/spiffe-compliance-checker/>.
 
 ## Usage
 
@@ -81,7 +47,7 @@ scc broker-endpoint   [--format text|json|sarif] [<socket-uri>]
 scc credential-folder [--format text|json|sarif] <dir>
 ```
 
-Each subcommand prints one line per checked clause and exits non-zero if any MUST clause fails. SHOULD violations surface as `WARN` and do not change the exit code. Colors render only when stdout is a TTY and `NO_COLOR` is unset, so the same binary is safe in scripts and CI logs.
+Each subcommand prints one line per checked clause and exits 1 if any MUST clause fails. SHOULD violations are shown as `WARN` and do not change the exit code. A usage error exits 2. Output is coloured only when stdout is a TTY and `NO_COLOR` is unset.
 
 ```text
 $ scc id 'spiffe://Example.com/payments/web-fe'
@@ -111,9 +77,7 @@ $ echo $?
 1
 ```
 
-### Output formats
-
-`--format text|json|sarif` changes only the rendering; the exit code is the same for all three. [docs/output-formats.md](docs/output-formats.md) has what each format carries, the JSON fields, and a SARIF example for GitHub Code Scanning.
+The exit code is the same for all three formats. [docs/output-formats.md](docs/output-formats.md) has the JSON fields and a SARIF example for GitHub Code Scanning.
 
 ## Coverage
 
@@ -131,39 +95,38 @@ $ echo $?
 | `SPIFFE_Broker_Endpoint.md` §4        | `SPIFFE_BROKER_SOCKET`: the Workload Endpoint rules, with an IP address or DNS name for the `tcp` host and no locality warning |
 | `SPIFFE_Filesystem_Delivery.md` §2   | credential folder: required file names, PEM block types / order / headers / inter-block data, PKCS#8 key matching the leaf, no trust anchor in the chain, trust bundle per trust domain, empty-file redaction |
 
-The MUST clauses are pulled directly from the `spiffe/spiffe` main branch at commit [`03e916d`](https://github.com/spiffe/spiffe/commit/03e916d) (2026-10-29).
+The clauses are from `spiffe/spiffe` at commit [`03e916d`](https://github.com/spiffe/spiffe/commit/03e916d) (2026-10-29).
 
-[docs/coverage.md](docs/coverage.md) has the per-spec detail: what each check covers, the edge cases it handles, and what stays out of scope.
+`WIT-SVID.md`, `SPIFFE_Broker_Endpoint.md`, `SPIFFE_Filesystem_Delivery.md` and §7 of `SPIFFE_Workload_API.md` are marked Incubating upstream, so their clauses may still change. [docs/coverage.md](docs/coverage.md) has the detail per spec, including the edge cases and what is out of scope.
 
-### WIT-SVID
+## Verifying a release
 
-The third SVID type, a SPIFFE profile of the WIMSE Workload Identity Token. `scc wit-svid` checks the token's shape; proof of possession and signature verification are out of scope. `WIT-SVID.md` is Incubating. [Details](docs/coverage.md#wit-svid).
+Every release has an SPDX 2.3 SBOM per archive (`<archive>.tar.gz.sbom.json`) and a keyless [cosign](https://github.com/sigstore/cosign) signature over `checksums.txt` (`checksums.txt.sigstore.json`).
 
-### Bundle maps
+The repository moved from `kanywst/spiffe-compliance-checker` to `dyokto/spiffe-compliance-checker` after v0.8.0, so the signing identity depends on the release:
 
-`scc bundle-map` runs the `scc bundle` sweep over every embedded bundle and adds the map's own clauses, including trust domain name uniqueness checked on the raw bytes. [Details](docs/coverage.md#bundle-maps).
+| Releases | Repository for `-R` | Certificate identity |
+| --- | --- | --- |
+| after v0.8.0 | `dyokto/spiffe-compliance-checker` | `https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
+| up to v0.8.0 | `kanywst/spiffe-compliance-checker` | `https://github.com/kanywst/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/<tag>` |
 
-### Federation
+```bash
+TAG=v<version>
+gh release download "$TAG" -R dyokto/spiffe-compliance-checker -p 'checksums.txt*'
 
-`scc federation` checks a bundle endpoint configuration given as flags (§5.1 defines the parameters but no file format). Fetching and TLS are out of scope. [Details](docs/coverage.md#federation).
+# 1. Verify that checksums.txt was signed by this repo's release workflow
+cosign verify-blob checksums.txt \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity "https://github.com/dyokto/spiffe-compliance-checker/.github/workflows/release.yml@refs/tags/${TAG}"
 
-### Workload Endpoint
+# 2. Then check the archive against the now-trusted checksum list
+sha256sum --check --ignore-missing checksums.txt   # macOS: shasum -a 256 -c
+```
 
-`scc workload-endpoint` checks the `SPIFFE_ENDPOINT_SOCKET` URI shape from §4, reading the environment variable when no argument is given. [Details](docs/coverage.md#workload-endpoint).
+## Security
 
-### Broker Endpoint
-
-`scc broker-endpoint` checks `SPIFFE_BROKER_SOCKET` with the Workload Endpoint rules, allowing a DNS name for a `tcp` host. `SPIFFE_Broker_Endpoint.md` is Incubating. [Details](docs/coverage.md#broker-endpoint).
-
-### Filesystem Delivery
-
-`scc credential-folder` checks the §2 shape of a credential folder: file names, PEM blocks, the key matching the leaf, chain order and trust bundles. `SPIFFE_Filesystem_Delivery.md` is Incubating. [Details](docs/coverage.md#filesystem-delivery).
-
-## Related
-
-- [spiffe/spiffe](https://github.com/spiffe/spiffe) — the spec set this tool validates against
-- [spiffe/go-spiffe](https://github.com/spiffe/go-spiffe) — the Go library to use when you need to *consume* SVIDs in production code, not just check their shape
-- [spiffe/spire](https://github.com/spiffe/spire) — the reference implementation of the Workload API
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
