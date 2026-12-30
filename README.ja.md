@@ -1,4 +1,6 @@
-<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/spiffe-compliance-checker.png" width="96" alt="spiffe-compliance-checker">
+<!-- site:skip -->
+<img src="https://raw.githubusercontent.com/dyokto/.github/main/assets/projects/spiffe-compliance-checker.png" alt="spiffe-compliance-checker" width="150" align="right">
+<!-- /site:skip -->
 
 # spiffe-compliance-checker
 
