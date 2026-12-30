@@ -29,9 +29,11 @@ Workload API の `FetchJWTBundles` と `FetchWITBundles` が返す bundle は SP
 
 ## Federation
 
-[SPIFFE Federation](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Federation.md) は、ある trust domain が別の trust domain の trust bundle を手に入れるための仕組み。相手側が *bundle endpoint* に bundle を公開し、こちらの client がそれを取りに行く。この仕様のほとんどは runtime の話 — TLS ハンドシェイク、証明書検証、HTTP GET、リダイレクト追従 — なのでスコープ外。`scc federation` が見るのは接続が始まる前に存在しているもの、つまり **bundle endpoint 設定** そのもの。§5.1 が「bundle を取得する前に client が持っていなければならない」と定めているパラメータ群。
+[SPIFFE Federation](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Federation.md) は、ある trust domain が別の trust domain の trust bundle を手に入れるための仕組み。相手側が *bundle endpoint* に bundle を公開し、こちらの client がそれを取りに行く。この仕様のほとんどは runtime の話 (TLS ハンドシェイク、証明書検証、HTTP GET、リダイレクト追従) なのでスコープ外。
 
-仕様はそのパラメータを定義しているが、シリアライズ形式は定義していない。だから `scc federation` はファイルではなくフラグを取る。設定ファイル形式を勝手に決めれば、仕様が一度も規定していない shape を検査することになってしまう。
+`scc federation` が見るのは bundle endpoint 設定で、§5.1 が「bundle を取得する前に client が持っていなければならない」と定めているパラメータ群のこと。
+
+仕様はそのパラメータを定義しているが、シリアライズ形式は定義していない。だから `scc federation` はファイルではなくフラグを取る。
 
 ```bash
 # Figure 4 の例: self-serving でない https_spiffe endpoint
@@ -44,13 +46,13 @@ scc federation \
 
 チェックする内容:
 
-- §5.1 の 3 パラメータが揃っているか。欠けている場合は usage error ではなく report 上の compliance 違反として出す。欠けていること自体が違反している要求そのものだから。
+- §5.1 の 3 パラメータが揃っているか。欠けている場合は usage error ではなく report 上の compliance 違反として出す。
 - trust domain 名が trust domain 名として妥当か。bundle map がキーに適用しているのと同じ `SPIFFE-ID.md` §2 の句を使う。
 - profile が §5.2 の定義する 2 つのいずれかか。bundle の `use` が未知の値だった場合は §4.2.2 が「consumer は無視せよ」と書いているので SHOULD 止まりだが、profile にはその逃げ道がない。transport と認証方式そのものを指す名前なので、知らない profile では接続自体が成立しない。
 - endpoint URL の scheme が `https` で、authority に userinfo が入っていないか (§5.2.1.1 と §5.2.2.1 が両 profile に対して同じ文言で要求している)。
 - `https_spiffe` では endpoint server の SPIFFE ID が設定されているか (§5.2.2.2)。設定されていればその ID に `scc id` と同じ検査を丸ごと掛ける。
 - `https_web` なのに `https_spiffe` 用のパラメータを持っている場合は WARN。§5.2.1.2 の MUST NOT が縛っているのは profile であって設定を書く運用者ではないので failure にはしない。ただし `https_web` に endpoint SPIFFE ID が付いているのはほぼ確実に profile の設定ミスで、client は気づかないまま Web PKI で endpoint を認証してしまう。
-- **self-serving** な endpoint — 自分が配る bundle と同じ trust domain に自分の SPIFFE ID が属している endpoint — には、初回取得用の bootstrap bundle が要る。渡されていればそれを trust bundle として full の検査に掛ける。self-serving *でない* 場合、§5.2.2.2 は endpoint の trust domain を別途設定すると書いており、それは設定 1 件からは確認しようがないので、`scc` は空虚な結果を出さず黙る。
+- self-serving な endpoint (自分が配る bundle と同じ trust domain に自分の SPIFFE ID が属している endpoint) には、初回取得用の bootstrap bundle が要る。渡されていればそれを trust bundle として full の検査に掛ける。self-serving *でない* 場合、§5.2.2.2 は endpoint の trust domain を別途設定すると書いており、それは設定 1 件からは確認しようがないので、`scc` は何も報告しない。
 
 ## Workload Endpoint
 
@@ -70,7 +72,7 @@ scc workload-endpoint
 - scheme が `unix` か `tcp` であること。`/tmp/agent.sock` のような素のパスはソケットの場所ではあっても URI ではないので、ここで落ちる。生のスペースや非 ASCII バイトも同様。Go の URL パーサは通してしまうが、RFC 3986 では percent-encode が必須。
 - `unix`: authority を持たず、ソケットの絶対パスを持つこと。スラッシュが 1 本足りない `unix://tmp/agent.sock` は定番の typo で、`tmp` が authority 扱いになるのをそのまま報告する。
 - `tcp`: host が IP アドレス (`localhost` のようなホスト名は不可) で、port が TCP ポート番号であること。§4 自身が不正例に挙げる `tcp://127.0.0.1:8000/foo` は、scheme / host / port 以外を持てないので落ちる。
-- `tcp` の host が loopback でも link-local でもなければ WARN。§3 は送信元 IP で workload を強く認証できない限り TCP を禁じているが、SDN ポリシーのような「その他の強いネットワークレベルの保証」も認めていて、それはアドレスからは見えない。だから failure ではなく warning にしている。`0.0.0.0` / `::` はもっと直接的な理由で WARN になる: listener 側のワイルドカードで、クライアントが dial できるアドレスではない。
+- `tcp` の host が loopback でも link-local でもなければ WARN。§3 は送信元 IP で workload を強く認証できない限り TCP を禁じているが、SDN ポリシーのような「その他の強いネットワークレベルの保証」も認めていて、それはアドレスからは見えない。だから failure ではなく warning にしている。`0.0.0.0` / `::` も WARN になる。listener 側のワイルドカードで、クライアントが dial できるアドレスではないため。
 
 ## Broker Endpoint
 
@@ -98,7 +100,7 @@ scc credential-folder /var/run/secrets/spiffe
 
 チェック内容:
 
-- フォルダに `credential-bundle.private-key.x509.pem` と、1 つ以上の `<trust-domain>.spiffe-trust-bundle.x509.pem` があること。§2 が認めている通りそれ以外のファイルやサブディレクトリは無視する。symlink は辿るので、Kubernetes の projected volume も普通のディレクトリと同じように検査できる。必須ファイルがないときは、`example.org.trust-bundle.pem` のような惜しい名前のファイルを FAIL の詳細で指摘する。そのファイル自体は違反ではない。仕様の名前に当てはまらないファイルは単なる「その他のファイル」だから。
+- フォルダに `credential-bundle.private-key.x509.pem` と、1 つ以上の `<trust-domain>.spiffe-trust-bundle.x509.pem` があること。§2 が認めている通りそれ以外のファイルやサブディレクトリは無視する。symlink は辿るので、Kubernetes の projected volume も普通のディレクトリと同じように検査できる。必須ファイルがないときは、`example.org.trust-bundle.pem` のような惜しい名前のファイルを FAIL の詳細で指摘する。そのファイル自体は違反ではない。
 - 空ファイルは redaction (§2.3) として PASS 扱いにし、中身は検査しない。credential bundle が *存在しない* 場合は FAIL。redaction はファイルを消すのではなく空にして示す、という §2.3 の規則も合わせて表示する。
 - credential bundle: 先頭が PKCS#8 の `PRIVATE KEY` ブロックで、残りは `CERTIFICATE` ブロックのみ。leaf が先頭で、issuer → subject で連鎖していること。leaf が秘密鍵と対応していること。chain が leaf 自身の trust bundle にある anchor の直下で止まっていること。chain が trust anchor を含まないこと。trust anchor は自己署名のものも、フォルダ内の trust bundle にある証明書も対象にする (§2.2 は intermediate を anchor にすることも認めている)。
 - 全ファイル共通: 他の PEM ブロック種別なし、PEM ヘッダなし、ブロック間に空白以外のデータなし。`encoding/pem` は余計なテキストどころか壊れたブロックまで黙って読み飛ばすので、ブロック間の隙間は `scc` が自前で測っている。
