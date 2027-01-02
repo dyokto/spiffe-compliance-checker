@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
+	"strings"
 
 	"github.com/dyokto/spiffe-compliance-checker/internal/brokerendpoint"
 	"github.com/dyokto/spiffe-compliance-checker/internal/bundle"
@@ -24,8 +26,8 @@ import (
 	"github.com/dyokto/spiffe-compliance-checker/internal/x509svid"
 )
 
-// Populated at build time by goreleaser via -ldflags. Defaults are sentinels
-// used in `go run` / `go install` builds.
+// Populated at build time by goreleaser via -ldflags. Without them,
+// buildVersion takes the version from the module.
 var (
 	version = "dev"
 	commit  = "none"
@@ -83,6 +85,15 @@ object for automation), or sarif (SARIF 2.1.0 for GitHub Code Scanning). The
 exit code is identical across formats, so json/sarif are safe to gate CI on.
 `
 
+// buildVersion returns the linked version, or the module version of a
+// `go install` build.
+func buildVersion(linked string, info *debug.BuildInfo) string {
+	if linked != "dev" || info == nil || info.Main.Version == "" || info.Main.Version == "(devel)" {
+		return linked
+	}
+	return strings.TrimPrefix(info.Main.Version, "v")
+}
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -99,7 +110,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stdout, usage)
 		return 0
 	case "-v", "--version", "version":
-		fmt.Fprintf(stdout, "scc %s (commit %s, built %s)\n", version, commit, date)
+		info, _ := debug.ReadBuildInfo()
+		fmt.Fprintf(stdout, "scc %s (commit %s, built %s)\n", buildVersion(version, info), commit, date)
 		return 0
 	case "id":
 		return runID(rest, stdout, stderr)

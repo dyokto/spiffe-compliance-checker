@@ -34,7 +34,7 @@ sudo install scc /usr/local/bin/
 
 <!-- /tabs -->
 
-Check it is on your `PATH`. A Homebrew or release binary prints its version; a `go install` build prints `dev`.
+Check it is on your `PATH`. Homebrew, release and `go install` builds print their version; `go install` builds have no commit or date.
 
 ```console
 $ scc --version
