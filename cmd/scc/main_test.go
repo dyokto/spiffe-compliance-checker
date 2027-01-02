@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 	"time"
@@ -394,5 +395,27 @@ func TestRunBrokerEndpointUsageErrors(t *testing.T) {
 	code, _, stderr := runCapture("broker-endpoint")
 	if code != 2 || !strings.Contains(stderr, "SPIFFE_BROKER_SOCKET is not set") {
 		t.Errorf("unset env exit = %d, want 2 (stderr: %q)", code, stderr)
+	}
+}
+
+func TestBuildVersion(t *testing.T) {
+	mod := func(v string) *debug.BuildInfo { return &debug.BuildInfo{Main: debug.Module{Version: v}} }
+	cases := []struct {
+		name, linked string
+		info         *debug.BuildInfo
+		want         string
+	}{
+		{"release binary", "0.9.0", mod("(devel)"), "0.9.0"},
+		{"go install at a version", "dev", mod("v0.9.0"), "0.9.0"},
+		{"checkout without VCS stamping", "dev", mod("(devel)"), "dev"},
+		{"no module version", "dev", mod(""), "dev"},
+		{"no build info", "dev", nil, "dev"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := buildVersion(tc.linked, tc.info); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
 	}
 }

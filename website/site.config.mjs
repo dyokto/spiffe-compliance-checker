@@ -30,6 +30,6 @@ export default {
   quickstart: {
     setup: 'CGO_ENABLED=0 go build -o bin/ ./cmd/scc',
     path: ['bin'],
-    replace: [[/\bv?\d+\.\d+\.\d+\b|\bdev\b/g, 'VERSION']],
+    replace: [[/\bv?\d+\.\d+\.\d+\S*|\bdev\b/g, 'VERSION']],
   },
 };
